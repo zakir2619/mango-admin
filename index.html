@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="bn" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>আম্রকোরক (Amrokorok) - অ্যাডমিন ড্যাশবোর্ড</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Hind Siliguri', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body { font-family: 'Hind Siliguri', 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+
+  <!-- ==================== LOGIN SCREEN (SHOWN ON LOGOUT) ==================== -->
+  <div id="loginScreen" class="hidden fixed inset-0 z-50 bg-slate-100 dark:bg-slate-950 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-7 shadow-xl space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-xl shadow-sm">
+          আ
+        </div>
+        <div>
+          <h1 class="font-bold text-xl text-slate-900 dark:text-white">আম্রকোরক (Amrokorok)</h1>
+          <p class="text-xs text-amber-600 dark:text-amber-400 font-medium">অ্যাডমিন প্যানেল লগইন</p>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        আপনি ড্যাশবোর্ড থেকে লগআউট করেছেন। পুনরায় প্রবেশ করতে নিচের লগইন বাটনে ক্লিক করুন।
+      </p>
+
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1">ইমেইল বা ইউজারনেম</label>
+          <input type="text" id="loginEmail" value="zakir@amrokorok.com" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">রোল নির্বাচন</label>
+          <select id="loginRole" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="Super Admin">Super Admin</option>
+            <option value="Order Manager">Order Manager</option>
+            <option value="Orchard Manager">Orchard Manager</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>ড্যাশবোর্ডে প্রবেশ করুন</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="appShell" class="flex h-screen overflow-hidden">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col">
+      <!-- Brand -->
+      <div class="h-16 flex items-center justify-between px-6 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+            আ
+          </div>
+          <div>
+            <h1 class="font-bold text-lg leading-tight text-slate-900 dark:text-white">আম্রকোরক</h1>
+            <p class="text-[11px] text-amber-600 dark:text-amber-400 font-medium">রাজশাহী আম ম্যানেজমেন্ট</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-500 hover:text-slate-700 dark:text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto" id="navMenu">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>ড্যাশবোর্ড (Dashboard)</span>
+        </button>
+        <button onclick="switchTab('orders')" data-tab="orders" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800/60">
+          <div class="flex items-center gap-3">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+            <span>অর্ডারসমূহ (Orders)</span>
+          </div>
+          <span id="pendingBadgeNav" class="px-2 py-0.5 text-xs rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 font-semibold">2</span>
+        </button>
+        <button onclick="switchTab('products')" data-tab="products" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800/60">
+          <i data-lucide="package" class="w-4 h-4"></i>
+          <span>আমের জাত ও স্টক (Products)</span>
+        </button>
+        <button onclick="switchTab('customers')" data-tab="customers" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800/60">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>কাস্টমার তালিকা (Customers)</span>
+        </button>
+        <button onclick="switchTab('team')" data-tab="team" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800/60">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>টিম ও পারমিশন (Roles)</span>
+        </button>
+        <button onclick="switchTab('settings')" data-tab="settings" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800/60">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span>সেটিংস (Settings)</span>
+        </button>
+      </nav>
+
+      <!-- Active Role Switcher -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60">
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">রোল ভিউ পরিবর্তন করুন</label>
+        <select id="roleSwitcher" onchange="changeActiveRole(this.value)" class="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500">
+          <option value="Super Admin">Super Admin (সব অ্যাক্সেস)</option>
+          <option value="Order Manager">Order Manager (অর্ডার ও বকেয়া)</option>
+          <option value="Orchard Manager">Orchard Manager (শুধু স্টক ও খরচ)</option>
+        </select>
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+      <!-- Top Bar -->
+      <header class="h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 lg:px-8 flex items-center justify-between gap-4 shrink-0">
+        <div class="flex items-center gap-3 flex-1">
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+
+          <!-- Search Box -->
+          <div class="relative w-full max-w-md">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" id="globalSearch" onkeyup="handleSearch(this.value)" placeholder="অর্ডার আইডি, কাস্টমারের নাম বা ফোন নম্বর খুঁজুন..." class="w-full pl-9 pr-4 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500">
+          </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-3">
+          <!-- Expense Quick Add -->
+          <button onclick="openExpenseModal()" id="btnAddExpense" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20 border border-rose-200 dark:border-rose-500/30 transition">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+            <span>খরচ এন্ট্রি</span>
+          </button>
+
+          <!-- Dark Mode Toggle -->
+          <button onclick="toggleDarkMode()" title="ডার্ক/লাইট মোড" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <i data-lucide="moon" id="iconMoon" class="w-4 h-4 block dark:hidden"></i>
+            <i data-lucide="sun" id="iconSun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+          </button>
+
+          <!-- Notifications -->
+          <div class="relative">
+            <button onclick="toggleNotifications()" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 relative">
+              <i data-lucide="bell" class="w-4 h-4"></i>
+              <span class="w-2 h-2 rounded-full bg-rose-500 absolute top-1.5 right-1.5"></span>
+            </button>
+            <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-72 bg-white dark:bg-slate-900 rounded-xl shadow-lg border border-slate-200 dark:border-slate-800 p-3 z-40">
+              <p class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">নোটিফিকেশন</p>
+              <div class="space-y-2 text-xs">
+                <div class="p-2 rounded-lg bg-amber-50/70 dark:bg-amber-500/10 text-slate-700 dark:text-slate-300">
+                  <span class="font-semibold text-amber-600 dark:text-amber-400">স্টক অ্যালার্ট:</span> হাঁড়িভাঙা আমের স্টক ৩৫ কেজির নিচে নেমেছে।
+                </div>
+                <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                  <span class="font-semibold text-emerald-600 dark:text-emerald-400">নতুন অর্ডার:</span> তানভীর আহমেদ (মিরপুর) ১০ কেজি হিমসাগর অর্ডার করেছেন।
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Profile Click -> Logout Menu -->
+          <div class="relative pl-2 border-l border-slate-200 dark:border-slate-800">
+            <button type="button" onclick="toggleProfileMenu()" class="flex items-center gap-2.5 text-left rounded-xl py-1 px-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80" alt="Admin" class="w-8 h-8 rounded-full object-cover ring-2 ring-amber-500/40">
+              <div class="hidden md:block leading-tight">
+                <p class="text-xs font-bold text-slate-800 dark:text-slate-100">মোঃ জাকির হোসেন</p>
+                <p id="headerRoleBadge" class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">Super Admin</p>
+              </div>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 hidden sm:block"></i>
+            </button>
+
+            <!-- Profile Dropdown with Log Out -->
+            <div id="profileDropdown" class="hidden absolute right-0 mt-2 w-52 bg-white dark:bg-slate-900 rounded-xl shadow-lg border border-slate-200 dark:border-slate-800 p-2 z-40">
+              <div class="px-3 py-2 border-b border-slate-100 dark:border-slate-800 mb-1">
+                <p class="text-xs font-bold text-slate-800 dark:text-white">মোঃ জাকির হোসেন</p>
+                <p class="text-[11px] text-slate-400">zakir@amrokorok.com</p>
+              </div>
+              <button type="button" onclick="switchTab('settings'); toggleProfileMenu();" class="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="settings" class="w-3.5 h-3.5 text-slate-400"></i>
+                <span>সেটিংস</span>
+              </button>
+              <button type="button" onclick="handleLogout()" class="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 mt-0.5">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                <span>Log Out (লগআউট)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Content -->
+      <main class="flex-1 overflow-y-auto p-4 lg:p-8 space-y-6">
+
+        <!-- ==================== TAB 1: DASHBOARD ==================== -->
+        <section id="tab-dashboard" class="space-y-6">
+          <div id="financialSection" class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+            <!-- Today's Snapshot -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <h2 class="font-bold text-sm text-slate-800 dark:text-slate-100">আজকের ব্যবসার অবস্থা (Today's Snapshot)</h2>
+                </div>
+                <span class="text-xs text-slate-400">আজকের হিসাব</span>
+              </div>
+              <div class="grid grid-cols-3 gap-3">
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+                  <p class="text-xs text-slate-500 dark:text-slate-400">আজকের বিক্রি</p>
+                  <p id="todaySalesVal" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-1">৳ ২৫,৫০০</p>
+                  <p class="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1">+১২% গতকালের চেয়ে</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+                  <p class="text-xs text-slate-500 dark:text-slate-400">আজকের খরচ</p>
+                  <p id="todayExpenseVal" class="text-lg sm:text-xl font-bold text-rose-600 dark:text-rose-400 mt-1">৳ ১৬,২০০</p>
+                  <p class="text-[11px] text-slate-400 mt-1">আম ক্রয় + কুরিয়ার</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/20">
+                  <p class="text-xs text-emerald-700 dark:text-emerald-300 font-medium">আজকের নিট প্রফিট</p>
+                  <p id="todayProfitVal" class="text-lg sm:text-xl font-bold text-emerald-700 dark:text-emerald-400 mt-1">৳ ৯,৩০০</p>
+                  <p id="todayMarginVal" class="text-[11px] text-emerald-600 dark:text-emerald-300 mt-1">মার্জিন: ৩৬.৫%</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Season / Total Snapshot -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="trending-up" class="w-4 h-4 text-amber-500"></i>
+                  <h2 class="font-bold text-sm text-slate-800 dark:text-slate-100">পুরো সিজনের মোট হিসাব (Season Total)</h2>
+                </div>
+                <span class="text-xs text-amber-600 dark:text-amber-400 font-medium">সর্বমোট সারসংক্ষেপ</span>
+              </div>
+              <div class="grid grid-cols-3 gap-3">
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+                  <p class="text-xs text-slate-500 dark:text-slate-400">সর্বমোট আয়</p>
+                  <p id="totalRevenueVal" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-1">৳ ৪,৮৫,০০০</p>
+                  <p class="text-[11px] text-slate-400 mt-1">মোট ২৪৫টি অর্ডার</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+                  <p class="text-xs text-slate-500 dark:text-slate-400">সর্বমোট খরচ</p>
+                  <p id="totalExpenseVal" class="text-lg sm:text-xl font-bold text-rose-600 dark:text-rose-400 mt-1">৳ ৩,২০,০০০</p>
+                  <p class="text-[11px] text-slate-400 mt-1">বাগান + প্যাকেজিং</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/20">
+                  <p class="text-xs text-amber-800 dark:text-amber-300 font-medium">সর্বমোট নিট লাভ</p>
+                  <p id="totalProfitVal" class="text-lg sm:text-xl font-bold text-amber-700 dark:text-amber-400 mt-1">৳ ১,৬৫,০০০</p>
+                  <p class="text-[11px] text-amber-600 dark:text-amber-300 mt-1">ক্যাশ + ব্যাংক ব্যালেন্স</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="restrictedNotice" class="hidden p-4 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
+            <i data-lucide="lock" class="w-4 h-4 shrink-0"></i>
+            <span>আপনার বর্তমান রোলের পারমিশন অনুযায়ী মোট আয়-ব্যয় ও প্রফিটের গোপনীয় হিসাব হাইড করা হয়েছে।</span>
+          </div>
+
+          <!-- 4 Core KPI Stats Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400">মোট অর্ডার (Total Orders)</p>
+                <p id="kpiTotalOrders" class="text-2xl font-bold text-slate-900 dark:text-white mt-1">২৪৫</p>
+                <span class="inline-block text-[11px] text-emerald-600 dark:text-emerald-400 mt-1">+১৮টি আজকে</span>
+              </div>
+              <div class="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400">পেন্ডিং অর্ডার (Pending)</p>
+                <p id="kpiPendingOrders" class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">২</p>
+                <span class="inline-block text-[11px] text-slate-400 mt-1">ডেলিভারির অপেক্ষায়</span>
+              </div>
+              <div class="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <i data-lucide="clock" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400">মোট বকেয়া পাওনা (Total Due)</p>
+                <p id="kpiTotalDue" class="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1">৳ ৪,২০০</p>
+                <span class="inline-block text-[11px] text-rose-500 mt-1">কাস্টমারদের কাছে বাকি</span>
+              </div>
+              <div class="w-11 h-11 rounded-xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400">নতুন কাস্টমার (New Customers)</p>
+                <p class="text-2xl font-bold text-slate-900 dark:text-white mt-1">১৩৮</p>
+                <span class="inline-block text-[11px] text-emerald-600 dark:text-emerald-400 mt-1">৬৪% রিপিট ক্রেতা</span>
+              </div>
+              <div class="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <i data-lucide="user-plus" class="w-5 h-5"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart + Top Products / Low Stock -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+              <div class="flex items-center justify-between mb-6">
+                <div>
+                  <h3 class="font-bold text-base text-slate-800 dark:text-slate-100">সাপ্তাহিক বিক্রির গ্রাফ (Weekly Sales)</h3>
+                  <p class="text-xs text-slate-400">গত ৭ দিনের আমের বিক্রির পরিমাণ (টাকায়)</p>
+                </div>
+                <span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
+                  গড় বিক্রি: ৳ ২২,৪০০/দিন
+                </span>
+              </div>
+              <div id="weeklyChartContainer" class="h-56 flex items-end justify-between gap-3 pt-6 px-2 border-b border-slate-200 dark:border-slate-800"></div>
+              <div id="weeklyChartLabels" class="flex items-center justify-between gap-3 px-2 pt-2 text-xs text-slate-500 dark:text-slate-400 font-medium"></div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-bold text-base text-slate-800 dark:text-slate-100">আমের স্টক ও চাহিদা</h3>
+                  <p class="text-xs text-slate-400">পছন্দমতো কেজি যোগ বা বিয়োগ করুন</p>
+                </div>
+                <button onclick="switchTab('products')" class="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline">সব দেখুন</button>
+              </div>
+              <div id="dashboardStockList" class="space-y-3 flex-1 overflow-y-auto"></div>
+            </div>
+          </div>
+
+          <!-- Recent Orders Table -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-base text-slate-800 dark:text-slate-100">সাম্প্রতিক অর্ডার ও বকেয়া হিসাব (Recent Orders)</h3>
+                <p class="text-xs text-slate-400">আংশিক পেমেন্ট ট্র্যাকিং ও সরাসরি স্ট্যাটাস আপডেট</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="statusFilter" onchange="renderOrdersTable()" class="text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-slate-700 dark:text-slate-200">
+                  <option value="ALL">সব স্ট্যাটাস (All)</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Delivered">Delivered</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                    <th class="py-3.5 px-4 font-semibold">অর্ডার আইডি</th>
+                    <th class="py-3.5 px-4 font-semibold">কাস্টমার ও ঠিকানা</th>
+                    <th class="py-3.5 px-4 font-semibold">আমের জাত ও পরিমাণ</th>
+                    <th class="py-3.5 px-4 font-semibold">মোট বিল</th>
+                    <th class="py-3.5 px-4 font-semibold">জমা (Paid)</th>
+                    <th class="py-3.5 px-4 font-semibold">বকেয়া (Due)</th>
+                    <th class="py-3.5 px-4 font-semibold">স্ট্যাটাস</th>
+                    <th class="py-3.5 px-4 font-semibold text-right">অ্যাকশন</th>
+                  </tr>
+                </thead>
+                <tbody id="ordersTableBody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: ORDERS FULL VIEW ==================== -->
+        <section id="tab-orders" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900 dark:text-white">সকল অর্ডার ম্যানেজমেন্ট</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">আমের জাত সিলেক্ট করে কেজি অনুযায়ী অর্ডার এন্ট্রি ও বকেয়া আদায় করুন</p>
+            </div>
+            <button onclick="openNewOrderModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold shadow-sm transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>নতুন অর্ডার যোগ করুন</span>
+            </button>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <th class="py-3.5 px-4">অর্ডার আইডি</th>
+                  <th class="py-3.5 px-4">কাস্টমার ও ঠিকানা</th>
+                  <th class="py-3.5 px-4">আমের জাত ও পরিমাণ</th>
+                  <th class="py-3.5 px-4">মোট বিল</th>
+                  <th class="py-3.5 px-4">জমা (Paid)</th>
+                  <th class="py-3.5 px-4">বকেয়া (Due)</th>
+                  <th class="py-3.5 px-4">স্ট্যাটাস</th>
+                  <th class="py-3.5 px-4 text-right">অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody id="fullOrdersTableBody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: PRODUCTS & INVENTORY ==================== -->
+        <section id="tab-products" class="hidden space-y-5">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white">রাজশাহীর আমের জাত ও ইনভেন্টরি</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">নিজের ইচ্ছেমতো কেজি সংখ্যা লিখে স্টক যোগ (+ Add) বা বিয়োগ (- Minus) করুন</p>
+          </div>
+          <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+        </section>
+
+        <!-- ==================== TAB 4: CUSTOMERS ==================== -->
+        <section id="tab-customers" class="hidden space-y-5">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white">কাস্টমার তালিকা ও বকেয়া সারাংশ</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">ঢাকার নিয়মিত ও কর্পোরেট ক্রেতাদের তথ্য</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/60 text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <th class="py-3.5 px-4">কাস্টমারের নাম</th>
+                  <th class="py-3.5 px-4">ফোন নম্বর</th>
+                  <th class="py-3.5 px-4">ডেলিভারি এলাকা</th>
+                  <th class="py-3.5 px-4">মোট ক্রয়</th>
+                  <th class="py-3.5 px-4">বর্তমান বকেয়া</th>
+                </tr>
+              </thead>
+              <tbody id="customersTableBody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 5: TEAM & PERMISSIONS (RBAC) ==================== -->
+        <section id="tab-team" class="hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900 dark:text-white">একাধিক ইউজার ও পারমিশন ম্যানেজমেন্ট</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">নতুন মডারেটর বা বাগান ম্যানেজার যোগ করুন এবং কার কী ক্ষমতা থাকবে তা নির্ধারণ করুন</p>
+            </div>
+            <button onclick="openUserModal()" id="btnOpenUserModal" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold shadow-sm transition">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>নতুন ইউজার যোগ করুন</span>
+            </button>
+          </div>
+
+          <div id="teamMembersGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+            <h3 class="font-bold text-base text-slate-800 dark:text-slate-100 mb-3">রোল অনুযায়ী পারমিশন ম্যাট্রিক্স (Role Permissions)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                    <th class="py-3 px-4">ফিচার / ক্ষমতা</th>
+                    <th class="py-3 px-4 text-center">Super Admin</th>
+                    <th class="py-3 px-4 text-center">Order Manager</th>
+                    <th class="py-3 px-4 text-center">Orchard Manager</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                  <tr>
+                    <td class="py-3 px-4 font-medium">মোট আয়, খরচ ও নিট প্রফিট দেখা</td>
+                    <td class="py-3 px-4 text-center text-emerald-600 font-bold">✓ হ্যাঁ</td>
+                    <td class="py-3 px-4 text-center text-rose-500">✕ না</td>
+                    <td class="py-3 px-4 text-center text-rose-500">✕ না</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-4 font-medium">অর্ডার স্ট্যাটাস পরিবর্তন ও বকেয়া আদায়</td>
+                    <td class="py-3 px-4 text-center text-emerald-600 font-bold">✓ হ্যাঁ</td>
+                    <td class="py-3 px-4 text-center text-emerald-600 font-bold">✓ হ্যাঁ</td>
+                    <td class="py-3 px-4 text-center text-rose-500">✕ না</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-4 font-medium">বাগান থেকে আমের স্টক (কেজি) যোগ/বিয়োগ</td>
+                    <td class="py-3 px-4 text-center text-emerald-600 font-bold">✓ হ্যাঁ</td>
+                    <td class="py-3 px-4 text-center text-rose-500">✕ না</td>
+                    <td class="py-3 px-4 text-center text-emerald-600 font-bold">✓ হ্যাঁ</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-4 font-medium">নতুন ইউজার তৈরি ও রোল পরিবর্তন</td>
+                    <td class="py-3 px-4 text-center text-emerald-600 font-bold">✓ হ্যাঁ</td>
+                    <td class="py-3 px-4 text-center text-rose-500">✕ না</td>
+                    <td class="py-3 px-4 text-center text-rose-500">✕ না</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 6: SETTINGS ==================== -->
+        <section id="tab-settings" class="hidden max-w-2xl space-y-5">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">প্রতিষ্ঠানের সাধারণ সেটিংস</h2>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">ব্র্যান্ডের নাম</label>
+              <input type="text" value="আম্রকোরক (Amrokorok)" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">ঢাকার ভেতরে ডেলিভারি চার্জ (প্রতি চালান)</label>
+              <input type="number" value="120" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+            </div>
+            <div class="flex items-center justify-between pt-2">
+              <div>
+                <p class="text-sm font-semibold">ডার্ক মোড থিম</p>
+                <p class="text-xs text-slate-400">রাতের বেলা কাজের সুবিধার জন্য ডার্ক থিম চালু রাখুন</p>
+              </div>
+              <button onclick="toggleDarkMode()" class="px-4 py-2 rounded-lg bg-slate-900 dark:bg-amber-500 text-white text-xs font-semibold">থিম পরিবর্তন করুন</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 1: ADD EXPENSE ==================== -->
+  <div id="expenseModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-lg">নতুন খরচ যোগ করুন</h3>
+        <button onclick="closeModal('expenseModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="submitExpense(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1">খরচের খাত</label>
+          <select id="expCategory" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+            <option>বাগান থেকে আম ক্রয় (রাজশাহী)</option>
+            <option>ক্যারেট ও প্যাকেজিং খরচ</option>
+            <option>রাজশাহী-ঢাকা ট্রান্সপোর্ট ও কুরিয়ার</option>
+            <option>ফেসবুক মার্কেটিং / বুস্টিং</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">টাকার পরিমাণ (৳)</label>
+          <input type="number" id="expAmount" required min="1" placeholder="যেমন: 3500" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('expenseModal')" class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700">বাতিল</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white">খরচ সেভ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ADD USER ==================== -->
+  <div id="userModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-lg">নতুন টিম মেম্বার / ইউজার যোগ করুন</h3>
+        <button onclick="closeModal('userModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="submitNewUser(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1">ইউজারের নাম</label>
+          <input type="text" id="newUserName" required placeholder="যেমন: রাশেদুল ইসলাম" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">ইমেইল বা ফোন নম্বর</label>
+          <input type="text" id="newUserEmail" required placeholder="rashed@amrokorok.com" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">রোল ও ক্ষমতা (Permission Role)</label>
+          <select id="newUserRole" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+            <option value="Order Manager">Order Manager (অর্ডার ও বকেয়া ম্যানেজমেন্ট)</option>
+            <option value="Orchard Manager">Orchard Manager (বাগান ও স্টক আপডেট)</option>
+            <option value="Super Admin">Super Admin (সম্পূর্ণ অ্যাক্সেস)</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('userModal')" class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700">বাতিল</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-600 text-white">ইউজার তৈরি করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: NEW ORDER (MANGO DROPDOWN + KG) ==================== -->
+  <div id="orderModal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-lg">নতুন অর্ডার এন্ট্রি</h3>
+        <button onclick="closeModal('orderModal')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="submitNewOrder(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">কাস্টমারের নাম</label>
+          <input type="text" id="ordCustomer" required placeholder="যেমন: সাঈদ হাসান" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">ঠিকানা ও ফোন (ঢাকা)</label>
+          <input type="text" id="ordAddress" required placeholder="মোহাম্মদপুর, ঢাকা (017XXXXXXXX)" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+        </div>
+
+        <!-- Mango Variety Dropdown from Products + Kg Input -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold mb-1">আমের জাত নির্বাচন করুন</label>
+            <select id="ordMangoSelect" onchange="calculateOrderTotal()" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+              <!-- Populated dynamically from state.products -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">পরিমাণ (কেজি / kg)</label>
+            <input type="number" id="ordKg" required min="1" step="0.5" value="10" oninput="calculateOrderTotal()" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">মোট বিল (৳)</label>
+            <input type="number" id="ordTotal" required min="1" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">অগ্রিম জমা (Paid ৳)</label>
+            <input type="number" id="ordPaid" required min="0" value="0" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('orderModal')" class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700">বাতিল</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-600 text-white">অর্ডার যোগ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    const state = {
+      activeRole: 'Super Admin',
+      searchQuery: '',
+      todaySales: 25500,
+      todayExpense: 16200,
+      totalRevenue: 485000,
+      totalExpense: 320000,
+      weeklySales: [
+        { day: 'শনি', amount: 18500 },
+        { day: 'রবি', amount: 22000 },
+        { day: 'সোম', amount: 19800 },
+        { day: 'মঙ্গল', amount: 26400 },
+        { day: 'বুধ', amount: 21500 },
+        { day: 'বৃহঃ', amount: 24200 },
+        { day: 'শুক্র', amount: 25500 },
+      ],
+      products: [
+        {
+          id: 1,
+          name: 'ক্ষীরশাপাতি / হিমসাগর',
+          origin: 'চারঘাট, রাজশাহী',
+          price: 130,
+          stockKg: 145,
+          soldKg: 620,
+          image: 'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=400&q=80'
+        },
+        {
+          id: 2,
+          name: 'ল্যাংড়া আম (প্রিমিয়াম)',
+          origin: 'বাঘা, রাজশাহী',
+          price: 120,
+          stockKg: 90,
+          soldKg: 480,
+          image: 'https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?auto=format&fit=crop&w=400&q=80'
+        },
+        {
+          id: 3,
+          name: 'হাঁড়িভাঙা আম',
+          origin: 'মিঠাপুকুর / রাজশাহী',
+          price: 140,
+          stockKg: 28,
+          soldKg: 310,
+          image: 'https://images.unsplash.com/photo-1591073113125-e46713c829ed?auto=format&fit=crop&w=400&q=80'
+        },
+        {
+          id: 4,
+          name: 'আম্রপালি (মিষ্টি)',
+          origin: 'গোদাগাড়ী, রাজশাহী',
+          price: 115,
+          stockKg: 210,
+          soldKg: 540,
+          image: 'https://images.unsplash.com/photo-1605027990121-cbae9e0642df?auto=format&fit=crop&w=400&q=80'
+        }
+      ],
+      orders: [
+        {
+          id: '#AMK-1045',
+          customer: 'তানভীর আহমেদ',
+          phone: '01711-223344',
+          address: 'মিরপুর ডিওএইচএস, ঢাকা',
+          mangoName: 'ক্ষীরশাপাতি / হিমসাগর',
+          kg: 10,
+          total: 1420,
+          paid: 500,
+          status: 'Pending'
+        },
+        {
+          id: '#AMK-1044',
+          customer: 'ডা. ফারহানা ইয়াসমিন',
+          phone: '01819-556677',
+          address: 'ধানমন্ডি ২৭, ঢাকা',
+          mangoName: 'ল্যাংড়া আম (প্রিমিয়াম)',
+          kg: 20,
+          total: 2520,
+          paid: 2520,
+          status: 'Delivered'
+        },
+        {
+          id: '#AMK-1043',
+          customer: 'মাহমুদুল হাসান (কর্পোরেট)',
+          phone: '01912-889900',
+          address: 'মোহাম্মদপুর, ঢাকা',
+          mangoName: 'হাঁড়িভাঙা আম',
+          kg: 30,
+          total: 4380,
+          paid: 1100,
+          status: 'Pending'
+        },
+        {
+          id: '#AMK-1042',
+          customer: 'সাব্বির রহমান',
+          phone: '01670-112233',
+          address: 'উত্তরা সেক্টর ৭, ঢাকা',
+          mangoName: 'আম্রপালি (মিষ্টি)',
+          kg: 10,
+          total: 1270,
+          paid: 1270,
+          status: 'Delivered'
+        },
+        {
+          id: '#AMK-1041',
+          customer: 'নাফিসা তাবাসসুম',
+          phone: '01552-334455',
+          address: 'বনানী, ঢাকা',
+          mangoName: 'ক্ষীরশাপাতি / হিমসাগর',
+          kg: 5,
+          total: 750,
+          paid: 0,
+          status: 'Cancelled'
+        }
+      ],
+      users: [
+        {
+          name: 'মোঃ জাকির হোসেন',
+          email: 'zakir@amrokorok.com',
+          role: 'Super Admin',
+          avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80',
+          status: 'Active'
+        },
+        {
+          name: 'আরিফুল ইসলাম',
+          email: 'ariful.dhaka@amrokorok.com',
+          role: 'Order Manager',
+          avatar: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&w=100&q=80',
+          status: 'Active'
+        },
+        {
+          name: 'মোঃ কামরুজ্জামান (রাজশাহী বাগান)',
+          email: 'kamrul.rajshahi@amrokorok.com',
+          role: 'Orchard Manager',
+          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80',
+          status: 'Active'
+        }
+      ]
+    };
+
+    function formatBDT(num) {
+      return '৳ ' + Math.round(num).toLocaleString('en-IN');
+    }
+
+    function initDashboard() {
+      updateFinancialCards();
+      renderWeeklyChart();
+      renderProducts();
+      renderOrdersTable();
+      renderCustomers();
+      renderTeamMembers();
+      populateMangoSelect();
+      lucide.createIcons();
+    }
+
+    // Populate Mango Dropdown in Order Modal from Products
+    function populateMangoSelect() {
+      const select = document.getElementById('ordMangoSelect');
+      select.innerHTML = state.products.map(p =>
+        `<option value="${p.id}">${p.name} (৳${p.price}/কেজি • স্টক: ${p.stockKg} কেজি)</option>`
+      ).join('');
+      calculateOrderTotal();
+    }
+
+    // Auto-calculate total price from selected mango & kg (+120 delivery)
+    function calculateOrderTotal() {
+      const productId = Number(document.getElementById('ordMangoSelect').value);
+      const kg = parseFloat(document.getElementById('ordKg').value) || 0;
+      const product = state.products.find(p => p.id === productId);
+      if (product) {
+        const subtotal = Math.round(kg * product.price);
+        document.getElementById('ordTotal').value = subtotal > 0 ? subtotal + 120 : 0;
+      }
+    }
+
+    function updateFinancialCards() {
+      const todayProfit = state.todaySales - state.todayExpense;
+      const margin = state.todaySales > 0 ? ((todayProfit / state.todaySales) * 100).toFixed(1) : 0;
+      const totalProfit = state.totalRevenue - state.totalExpense;
+
+      document.getElementById('todaySalesVal').textContent = formatBDT(state.todaySales);
+      document.getElementById('todayExpenseVal').textContent = formatBDT(state.todayExpense);
+      document.getElementById('todayProfitVal').textContent = formatBDT(todayProfit);
+      document.getElementById('todayMarginVal').textContent = `মার্জিন: ${margin}%`;
+
+      document.getElementById('totalRevenueVal').textContent = formatBDT(state.totalRevenue);
+      document.getElementById('totalExpenseVal').textContent = formatBDT(state.totalExpense);
+      document.getElementById('totalProfitVal').textContent = formatBDT(totalProfit);
+
+      const pendingCount = state.orders.filter(o => o.status === 'Pending').length;
+      const totalDue = state.orders
+        .filter(o => o.status !== 'Cancelled')
+        .reduce((sum, o) => sum + (o.total - o.paid), 0);
+
+      document.getElementById('kpiTotalOrders').textContent = 240 + state.orders.length;
+      document.getElementById('kpiPendingOrders').textContent = pendingCount;
+      document.getElementById('pendingBadgeNav').textContent = pendingCount;
+      document.getElementById('kpiTotalDue').textContent = formatBDT(totalDue);
+    }
+
+    function renderWeeklyChart() {
+      const container = document.getElementById('weeklyChartContainer');
+      const labels = document.getElementById('weeklyChartLabels');
+      const maxVal = Math.max(...state.weeklySales.map(d => d.amount));
+
+      container.innerHTML = '';
+      labels.innerHTML = '';
+
+      state.weeklySales.forEach(item => {
+        const heightPercent = Math.round((item.amount / maxVal) * 100);
+        container.innerHTML += `
+          <div class="flex-1 flex flex-col items-center group h-full justify-end">
+            <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1.5 opacity-80 group-hover:opacity-100">
+              ${(item.amount / 1000).toFixed(1)}k
+            </span>
+            <div style="height: ${heightPercent}%" class="w-full max-w-[42px] rounded-t-lg bg-gradient-to-t from-amber-500 to-amber-400 group-hover:from-emerald-500 group-hover:to-emerald-400 transition-all duration-300 relative shadow-sm"></div>
+          </div>
+        `;
+        labels.innerHTML += `<div class="flex-1 text-center">${item.day}</div>`;
+      });
+    }
+
+    // Adjust Stock Custom Kg (+ Add or - Minus)
+    function adjustStockCustom(productId, deltaSign) {
+      const inputEl = document.getElementById(`stockInput-${productId}`);
+      const kgAmount = parseFloat(inputEl.value);
+      if (!kgAmount || kgAmount <= 0) return;
+
+      const product = state.products.find(p => p.id === productId);
+      if (!product) return;
+
+      const delta = deltaSign * kgAmount;
+      product.stockKg = Math.max(0, Number((product.stockKg + delta).toFixed(2)));
+      inputEl.value = '';
+
+      renderProducts();
+      populateMangoSelect();
+    }
+
+    // Quick adjust from Dashboard compact card
+    function quickAdjustStock(productId, deltaSign) {
+      const inputEl = document.getElementById(`dashStockInput-${productId}`);
+      const kgAmount = parseFloat(inputEl.value);
+      if (!kgAmount || kgAmount <= 0) return;
+
+      const product = state.products.find(p => p.id === productId);
+      if (!product) return;
+
+      product.stockKg = Math.max(0, Number((product.stockKg + deltaSign * kgAmount).toFixed(2)));
+      inputEl.value = '';
+
+      renderProducts();
+      populateMangoSelect();
+    }
+
+    function renderProducts() {
+      const dashList = document.getElementById('dashboardStockList');
+      const fullGrid = document.getElementById('productsGrid');
+      dashList.innerHTML = '';
+      fullGrid.innerHTML = '';
+
+      const canRestock = state.activeRole === 'Super Admin' || state.activeRole === 'Orchard Manager';
+
+      state.products.forEach(p => {
+        const isLow = p.stockKg < 40;
+
+        // Dashboard compact item with custom + / - kg
+        dashList.innerHTML += `
+          <div class="p-2.5 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img src="${p.image}" alt="${p.name}" class="w-9 h-9 rounded-lg object-cover shrink-0">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${p.name}</p>
+                  <p class="text-[11px] text-slate-500">৳${p.price}/কেজি • বিক্রি: ${p.soldKg} কেজি</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full shrink-0 ${isLow ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'}">
+                ${p.stockKg} কেজি
+              </span>
+            </div>
+            ${canRestock ? `
+              <div class="flex items-center gap-1.5">
+                <input type="number" id="dashStockInput-${p.id}" min="0.5" step="0.5" placeholder="কেজি লিখুন" class="w-full px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+                <button type="button" onclick="quickAdjustStock(${p.id}, 1)" title="স্টক যোগ করুন" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+</button>
+                <button type="button" onclick="quickAdjustStock(${p.id}, -1)" title="স্টক বিয়োগ করুন" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">-</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        // Full Products Grid Card with Custom Add & Minus
+        fullGrid.innerHTML += `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col">
+            <div class="relative h-40">
+              <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover">
+              <span class="absolute top-3 right-3 px-2.5 py-1 text-xs font-bold rounded-full ${isLow ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'}">
+                স্টক: ${p.stockKg} কেজি
+              </span>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div>
+                <p class="text-[11px] text-amber-600 dark:text-amber-400 font-semibold">${p.origin}</p>
+                <h4 class="font-bold text-base text-slate-900 dark:text-white">${p.name}</h4>
+                <p class="text-sm font-bold text-slate-700 dark:text-slate-300 mt-1">৳ ${p.price} <span class="text-xs font-normal text-slate-400">/ প্রতি কেজি</span></p>
+              </div>
+
+              <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <input type="number" id="stockInput-${p.id}" ${!canRestock ? 'disabled' : ''} min="0.5" step="0.5" placeholder="কত কেজি (kg) যোগ/বিয়োগ?" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" onclick="adjustStockCustom(${p.id}, 1)" ${!canRestock ? 'disabled' : ''} class="py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white transition flex items-center justify-center gap-1">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span>Add স্টক</span>
+                  </button>
+                  <button type="button" onclick="adjustStockCustom(${p.id}, -1)" ${!canRestock ? 'disabled' : ''} class="py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white transition flex items-center justify-center gap-1">
+                    <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                    <span>Minus স্টক</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      lucide.createIcons();
+    }
+
+    function renderOrdersTable() {
+      const filter = document.getElementById('statusFilter').value;
+      const query = state.searchQuery.toLowerCase();
+
+      const filteredOrders = state.orders.filter(o => {
+        const matchesStatus = filter === 'ALL' || o.status === filter;
+        const matchesSearch = o.id.toLowerCase().includes(query) ||
+                              o.customer.toLowerCase().includes(query) ||
+                              o.phone.includes(query) ||
+                              o.mangoName.toLowerCase().includes(query);
+        return matchesStatus && matchesSearch;
+      });
+
+      const canEditOrders = state.activeRole === 'Super Admin' || state.activeRole === 'Order Manager';
+
+      const rowsHTML = filteredOrders.map(o => {
+        const due = o.status === 'Cancelled' ? 0 : (o.total - o.paid);
+
+        let statusBadge = '';
+        if (o.status === 'Pending') {
+          statusBadge = `<span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">Pending</span>`;
+        } else if (o.status === 'Delivered') {
+          statusBadge = `<span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">Delivered</span>`;
+        } else {
+          statusBadge = `<span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">Cancelled</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+            <td class="py-3.5 px-4 font-bold text-xs text-slate-700 dark:text-slate-200">${o.id}</td>
+            <td class="py-3.5 px-4">
+              <p class="font-semibold text-slate-900 dark:text-white text-xs">${o.customer}</p>
+              <p class="text-[11px] text-slate-400">${o.address} • ${o.phone}</p>
+            </td>
+            <td class="py-3.5 px-4 text-xs">
+              <p class="font-semibold text-slate-800 dark:text-slate-200">${o.mangoName}</p>
+              <p class="text-[11px] text-amber-600 dark:text-amber-400 font-semibold">${o.kg} কেজি (kg)</p>
+            </td>
+            <td class="py-3.5 px-4 font-bold text-xs">৳ ${o.total}</td>
+            <td class="py-3.5 px-4 text-xs text-emerald-600 dark:text-emerald-400 font-semibold">৳ ${o.paid}</td>
+            <td class="py-3.5 px-4 text-xs">
+              ${due > 0
+                ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300 font-bold">৳ ${due} বাকি</span>`
+                : `<span class="text-slate-400">পরিশোধিত</span>`}
+            </td>
+            <td class="py-3.5 px-4">${statusBadge}</td>
+            <td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
+              ${due > 0 && canEditOrders ? `
+                <button onclick="collectDue('${o.id}')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                  বকেয়া আদায়
+                </button>
+              ` : ''}
+              ${canEditOrders ? `
+                <select onchange="updateOrderStatus('${o.id}', this.value)" class="text-[11px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1">
+                  <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                  <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                  <option value="Cancelled" ${o.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                </select>
+              ` : `<span class="text-[11px] text-slate-400">Read Only</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('ordersTableBody').innerHTML = rowsHTML;
+      document.getElementById('fullOrdersTableBody').innerHTML = rowsHTML;
+    }
+
+    function collectDue(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (order) {
+        const dueAmount = order.total - order.paid;
+        order.paid = order.total;
+        state.todaySales += dueAmount;
+        state.totalRevenue += dueAmount;
+        updateFinancialCards();
+        renderOrdersTable();
+        renderCustomers();
+      }
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (order) {
+        order.status = newStatus;
+        updateFinancialCards();
+        renderOrdersTable();
+      }
+    }
+
+    function renderCustomers() {
+      const tbody = document.getElementById('customersTableBody');
+      tbody.innerHTML = state.orders.map(o => {
+        const due = o.status === 'Cancelled' ? 0 : (o.total - o.paid);
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="py-3.5 px-4 font-semibold">${o.customer}</td>
+            <td class="py-3.5 px-4 text-slate-500">${o.phone}</td>
+            <td class="py-3.5 px-4 text-slate-500">${o.address}</td>
+            <td class="py-3.5 px-4 font-bold">৳ ${o.total}</td>
+            <td class="py-3.5 px-4">
+              ${due > 0 ? `<span class="text-rose-600 font-bold">৳ ${due}</span>` : `<span class="text-emerald-600">৳ ০</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderTeamMembers() {
+      const grid = document.getElementById('teamMembersGrid');
+      grid.innerHTML = state.users.map(u => `
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center gap-4">
+          <img src="${u.avatar}" alt="${u.name}" class="w-12 h-12 rounded-full object-cover ring-2 ring-amber-500/30">
+          <div class="flex-1 min-w-0">
+            <h4 class="font-bold text-sm text-slate-900 dark:text-white truncate">${u.name}</h4>
+            <p class="text-xs text-slate-400 truncate">${u.email}</p>
+            <span class="inline-block mt-1.5 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+              ${u.role}
+            </span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function changeActiveRole(role) {
+      state.activeRole = role;
+      document.getElementById('headerRoleBadge').textContent = role;
+      document.getElementById('roleSwitcher').value = role;
+
+      const isSuperAdmin = role === 'Super Admin';
+      document.getElementById('financialSection').classList.toggle('hidden', !isSuperAdmin);
+      document.getElementById('restrictedNotice').classList.toggle('hidden', isSuperAdmin);
+      document.getElementById('btnOpenUserModal').classList.toggle('hidden', !isSuperAdmin);
+
+      renderProducts();
+      renderOrdersTable();
+    }
+
+    function switchTab(tabName) {
+      const tabs = ['dashboard', 'orders', 'products', 'customers', 'team', 'settings'];
+      tabs.forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+      });
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400';
+        } else {
+          btn.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800/60';
+        }
+      });
+
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.add('hidden');
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val;
+      renderOrdersTable();
+    }
+
+    function toggleDarkMode() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.toggle('hidden');
+    }
+
+    function toggleNotifications() {
+      document.getElementById('profileDropdown').classList.add('hidden');
+      document.getElementById('notifDropdown').classList.toggle('hidden');
+    }
+
+    function toggleProfileMenu() {
+      document.getElementById('notifDropdown').classList.add('hidden');
+      document.getElementById('profileDropdown').classList.toggle('hidden');
+    }
+
+    function handleLogout() {
+      document.getElementById('profileDropdown').classList.add('hidden');
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const selectedRole = document.getElementById('loginRole').value;
+      changeActiveRole(selectedRole);
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function openExpenseModal() {
+      document.getElementById('expenseModal').classList.remove('hidden');
+      document.getElementById('expenseModal').classList.add('flex');
+    }
+    function openUserModal() {
+      document.getElementById('userModal').classList.remove('hidden');
+      document.getElementById('userModal').classList.add('flex');
+    }
+    function openNewOrderModal() {
+      populateMangoSelect();
+      document.getElementById('orderModal').classList.remove('hidden');
+      document.getElementById('orderModal').classList.add('flex');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      document.getElementById(id).classList.remove('flex');
+    }
+
+    function submitExpense(e) {
+      e.preventDefault();
+      const amount = Number(document.getElementById('expAmount').value);
+      if (amount > 0) {
+        state.todayExpense += amount;
+        state.totalExpense += amount;
+        updateFinancialCards();
+        document.getElementById('expAmount').value = '';
+        closeModal('expenseModal');
+      }
+    }
+
+    function submitNewUser(e) {
+      e.preventDefault();
+      const name = document.getElementById('newUserName').value;
+      const email = document.getElementById('newUserEmail').value;
+      const role = document.getElementById('newUserRole').value;
+
+      state.users.push({
+        name,
+        email,
+        role,
+        avatar: 'https://images.unsplash.com/photo-1527980965255-d3b416303d12?auto=format&fit=crop&w=100&q=80',
+        status: 'Active'
+      });
+
+      renderTeamMembers();
+      populateMangoSelect();
+      e.target.reset();
+      closeModal('userModal');
+    }
+
+    function submitNewOrder(e) {
+      e.preventDefault();
+      const customer = document.getElementById('ordCustomer').value;
+      const address = document.getElementById('ordAddress').value;
+      const productId = Number(document.getElementById('ordMangoSelect').value);
+      const kg = parseFloat(document.getElementById('ordKg').value);
+      const total = Number(document.getElementById('ordTotal').value);
+      const paid = Number(document.getElementById('ordPaid').value);
+
+      const product = state.products.find(p => p.id === productId);
+      const mangoName = product ? product.name : 'আম';
+
+      // Deduct ordered kg from stock and add to soldKg
+      if (product && kg > 0) {
+        product.stockKg = Math.max(0, Number((product.stockKg - kg).toFixed(2)));
+        product.soldKg = Number((product.soldKg + kg).toFixed(2));
+      }
+
+      const newId = '#AMK-' + (1046 + state.orders.length);
+      state.orders.unshift({
+        id: newId,
+        customer,
+        phone: '01700-000000',
+        address,
+        mangoName,
+        kg,
+        total,
+        paid,
+        status: 'Pending'
+      });
+
+      state.todaySales += paid;
+      state.totalRevenue += paid;
+
+      updateFinancialCards();
+      renderProducts();
+      renderOrdersTable();
+      renderCustomers();
+      populateMangoSelect();
+      e.target.reset();
+      document.getElementById('ordKg').value = 10;
+      closeModal('orderModal');
+    }
+
+    initDashboard();
+  </script>
+</body>
+</html>
